@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/wayvora_logo.dart';
+import 'track_bus_screen.dart';
 
 class StudentHomeScreen extends StatelessWidget {
   const StudentHomeScreen({super.key});
@@ -307,9 +308,14 @@ class StudentHomeScreen extends StatelessWidget {
                       title: 'Track Bus',
                       subtitle: 'Live location',
                       icon: Icons.location_on_outlined,
-                      onTap: () {
-                        _comingSoon(context, 'Live Bus Tracking');
-                      },
+                     onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const TrackBusScreen(),
+    ),
+  );
+},
                     ),
                   ),
 
