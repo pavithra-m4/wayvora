@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 
 import 'screens/role_selection_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/wayvora_logo.dart';
+
 void main() {
   runApp(const WayvoraApp());
 }
@@ -14,13 +16,8 @@ class WayvoraApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-
       title: 'Wayvora',
-
-      // WAYVORA GLOBAL THEME
-      // This replaces the old ThemeData(...) block.
       theme: AppTheme.theme,
-
       home: const WelcomeScreen(),
     );
   }
@@ -33,7 +30,6 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -42,17 +38,8 @@ class WelcomeScreen extends StatelessWidget {
                 horizontal: 38,
                 vertical: 30,
               ),
-
               child: Column(
                 children: [
-                  // ---------------- LOGO ----------------
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: const WayvoraLogo(
-  fontSize: 40,
-),
-                  ),
-
                   const Spacer(),
 
                   // ---------------- ICON ----------------
@@ -74,26 +61,24 @@ class WelcomeScreen extends StatelessWidget {
 
                   // ---------------- TITLE ----------------
                   Column(
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    const Text(
-      'Welcome to',
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontSize: 42,
-        fontWeight: FontWeight.w700,
-        color: Color(0xFF17202A),
-        letterSpacing: -1,
-      ),
-    ),
-
-    const SizedBox(height: 4),
-
-    const WayvoraLogo(
-      fontSize: 42,
-    ),
-  ],
-),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Welcome to',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 42,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF17202A),
+                          letterSpacing: -1,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const WayvoraLogo(
+                        fontSize: 42,
+                      ),
+                    ],
+                  ),
 
                   const SizedBox(height: 14),
 
@@ -125,7 +110,6 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         );
                       },
-
                       child: const Text(
                         'Get Started',
                       ),
