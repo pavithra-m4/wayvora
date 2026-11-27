@@ -1,8 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'student_home_screen.dart';
-import '../widgets/wayvora_logo.dart';
 
 class StudentLoginScreen extends StatefulWidget {
   const StudentLoginScreen({super.key});
@@ -12,30 +12,30 @@ class StudentLoginScreen extends StatefulWidget {
 }
 
 class _StudentLoginScreenState extends State<StudentLoginScreen> {
-  // ---------------- COLORS ----------------
-
-  static const Color navy = Color(0xFF132235);
+  // COLORS - MATCHING DRIVER LOGIN
+  static const Color navy = Color(0xFF142333);
   static const Color yellow = Color(0xFFFFBE1B);
-  static const Color cream = Color(0xFFFFFBF2);
-  static const Color lightYellow = Color(0xFFFFF3CF);
+  static const Color cream = Color(0xFFFFF8E8);
   static const Color grey = Color(0xFF707070);
 
-  // ---------------- CONTROLLERS ----------------
-
+  // CONTROLLERS
   final TextEditingController registrationController =
       TextEditingController();
 
-  final TextEditingController dobController = TextEditingController();
+  final TextEditingController dobController =
+      TextEditingController();
 
-  // ---------------- STATE ----------------
+  // FOCUS NODES
+  final FocusNode registrationFocus = FocusNode();
+  final FocusNode dobFocus = FocusNode();
 
+  // STATE
   bool obscureDob = true;
   bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
-
     dobController.addListener(_formatDateOfBirth);
   }
 
@@ -44,21 +44,16 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
     registrationController.dispose();
     dobController.removeListener(_formatDateOfBirth);
     dobController.dispose();
+
+    registrationFocus.dispose();
+    dobFocus.dispose();
+
     super.dispose();
   }
 
-  // ---------------- AUTO DATE FORMAT ----------------
-  //
-  // User enters:
-  // 04022008
-  //
-  // App automatically changes it to:
-  // 04/02/2008
-  //
-
+  // AUTOMATIC DATE FORMATTING
   void _formatDateOfBirth() {
     final text = dobController.text;
-
     String digits = text.replaceAll('/', '');
 
     if (digits.length > 8) {
@@ -70,8 +65,7 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
     if (digits.length <= 2) {
       formatted = digits;
     } else if (digits.length <= 4) {
-      formatted =
-          '${digits.substring(0, 2)}/${digits.substring(2)}';
+      formatted = '${digits.substring(0, 2)}/${digits.substring(2)}';
     } else {
       formatted =
           '${digits.substring(0, 2)}/${digits.substring(2, 4)}/${digits.substring(4)}';
@@ -87,8 +81,7 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
     }
   }
 
-  // ---------------- LOGIN ----------------
-
+  // LOGIN
   void _login() {
     FocusScope.of(context).unfocus();
 
@@ -97,7 +90,6 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
 
     final dob = dobController.text.trim();
 
-    // Basic validation
     if (registrationNumber.isEmpty) {
       _showMessage('Please enter your registration number.');
       return;
@@ -114,27 +106,15 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
       isLoading = true;
     });
 
-    // Small delay to make the login feel natural.
+    // TEMPORARY LOGIN FOR DEVELOPMENT
+    // College database verification will be connected later.
+
     Future.delayed(const Duration(milliseconds: 700), () {
       if (!mounted) return;
 
       setState(() {
         isLoading = false;
       });
-
-      // ------------------------------------------------
-      // TEMPORARY LOGIN FOR DEVELOPMENT
-      // ------------------------------------------------
-      //
-      // Later this section will be replaced with:
-      //
-      // Registration Number + DOB
-      //          ↓
-      // College Database / API
-      //          ↓
-      // Verification
-      //
-      // ------------------------------------------------
 
       if (registrationNumber == '711725UIT207' &&
           dob == '04/02/2008') {
@@ -152,8 +132,7 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
     });
   }
 
-  // ---------------- MESSAGE ----------------
-
+  // SNACKBAR
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
@@ -161,7 +140,7 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
       SnackBar(
         content: Text(
           message,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.outfit(
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -176,388 +155,472 @@ class _StudentLoginScreenState extends State<StudentLoginScreen> {
     );
   }
 
-  // ---------------- UI ----------------
+  // WAYVORA HEADER - SAME AS DRIVER LOGIN
+  Widget _buildWayvoraHeader() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        28,
+        25,
+        28,
+        30,
+      ),
+      decoration: const BoxDecoration(
+        color: cream,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(65),
+          bottomRight: Radius.circular(65),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 105,
+            height: 5,
+            decoration: BoxDecoration(
+              color: yellow,
+              borderRadius: BorderRadius.circular(20),
+            ),
+          ),
 
+          const SizedBox(height: 18),
+
+          RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Way',
+                  style: GoogleFonts.outfit(
+                    fontSize: 43,
+                    fontWeight: FontWeight.w800,
+                    color: navy,
+                    letterSpacing: -1.5,
+                  ),
+                ),
+                TextSpan(
+                  text: 'vora',
+                  style: GoogleFonts.outfit(
+                    fontSize: 43,
+                    fontWeight: FontWeight.w800,
+                    color: yellow,
+                    letterSpacing: -1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          Text(
+            'CAMPUS ON THE MOVE',
+            style: GoogleFonts.outfit(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: grey,
+              letterSpacing: 3.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // BACK BUTTON
+  Widget _buildBackButton() {
+    return GestureDetector(
+      onTap: () => Navigator.pop(context),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.arrow_back_rounded,
+            color: navy,
+            size: 22,
+          ),
+          const SizedBox(width: 7),
+          Text(
+            'Back',
+            style: GoogleFonts.outfit(
+              color: navy,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // STUDENT ICON - SAME SIZE AS DRIVER ICON
+  Widget _buildStudentIcon() {
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: const BoxDecoration(
+        color: yellow,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.school_rounded,
+        color: navy,
+        size: 32,
+      ),
+    );
+  }
+
+  // FIELD LABEL
+  Widget _fieldLabel(String text) {
+    return Text(
+      text,
+      style: GoogleFonts.outfit(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        color: navy,
+      ),
+    );
+  }
+
+  // INPUT DECORATION - SAME AS DRIVER LOGIN
+  InputDecoration _inputDecoration({
+    required IconData icon,
+    required String hint,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: GoogleFonts.outfit(
+        color: const Color(0xFF9B9B9B),
+        fontSize: 16,
+      ),
+      prefixIcon: Icon(
+        icon,
+        color: yellow,
+        size: 25,
+      ),
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: 17,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide(
+          color: yellow.withOpacity(0.28),
+          width: 1.5,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: const BorderSide(
+          color: yellow,
+          width: 2,
+        ),
+      ),
+    );
+  }
+
+  // SECURITY CARD
+  Widget _buildSecurityCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: cream,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: yellow.withOpacity(0.35),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: const BoxDecoration(
+              color: yellow,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.shield_outlined,
+              color: navy,
+              size: 25,
+            ),
+          ),
+
+          const SizedBox(width: 13),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Secure Student Access',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: navy,
+                  ),
+                ),
+
+                const SizedBox(height: 3),
+
+                Text(
+                  'Your registration number and date of birth '
+                  'will be verified with the college database.',
+                  style: GoogleFonts.outfit(
+                    fontSize: 12.5,
+                    height: 1.35,
+                    color: grey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // FOOTER
+  Widget _buildFooter() {
+    return Center(
+      child: Column(
+        children: [
+          Container(
+            width: 75,
+            height: 4,
+            decoration: BoxDecoration(
+              color: yellow,
+              borderRadius: BorderRadius.circular(20),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Text(
+            'Campus on the move',
+            style: GoogleFonts.outfit(
+              fontSize: 14,
+              color: grey,
+              letterSpacing: 1.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // MAIN UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: cream,
+      backgroundColor: const Color(0xFFFFFCF5),
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 30, 28, 35),
+          keyboardDismissBehavior:
+              ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.only(bottom: 35),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // HEADER
+              _buildWayvoraHeader(),
 
-              // ---------------- TOP BRAND ----------------
-
-              Container(
-                width: double.infinity,
+              // LOGIN CONTENT
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  24,
-                  22,
-                  24,
-                  25,
-                ),
-                decoration: const BoxDecoration(
-                  color: lightYellow,
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(45),
-                    bottomRight: Radius.circular(45),
-                  ),
+                  28,
+                  38,
+                  28,
+                  0,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 55,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: yellow,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
+                    // BACK BUTTON
+                    _buildBackButton(),
+
+                    const SizedBox(height: 28),
+
+                    // STUDENT ICON
+                    _buildStudentIcon(),
 
                     const SizedBox(height: 20),
 
-                    const WayvoraLogo(
-  fontSize: 42,
-  showTagline: true,
-),
-                    const SizedBox(height: 2),
+                    // TITLE
+                    Text(
+                      'Student Login',
+                      style: GoogleFonts.outfit(
+                        fontSize: 35,
+                        fontWeight: FontWeight.w800,
+                        color: navy,
+                        letterSpacing: -0.8,
+                      ),
+                    ),
+
+                    const SizedBox(height: 7),
 
                     Text(
-                      'CAMPUS ON THE MOVE',
-                      style: GoogleFonts.poppins(
+                      'Welcome back! Login to continue your journey.',
+                      style: GoogleFonts.outfit(
+                        fontSize: 17,
+                        height: 1.35,
                         color: grey,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 4,
                       ),
                     ),
-                  ],
-                ),
-              ),
 
-              const SizedBox(height: 38),
+                    const SizedBox(height: 35),
 
-              // ---------------- TITLE ----------------
+                    // REGISTRATION NUMBER
+                    _fieldLabel('Registration Number'),
 
-              Text(
-                'Student Login',
-                style: GoogleFonts.poppins(
-                  color: navy,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
-                ),
-              ),
+                    const SizedBox(height: 9),
 
-              const SizedBox(height: 7),
-
-              Text(
-                'Welcome back! Login to continue your journey.',
-                style: GoogleFonts.poppins(
-                  color: grey,
-                  fontSize: 16,
-                  height: 1.5,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-
-              const SizedBox(height: 35),
-
-              // ---------------- REGISTRATION NUMBER ----------------
-
-              Text(
-                'Registration Number',
-                style: GoogleFonts.poppins(
-                  color: navy,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              TextField(
-                controller: registrationController,
-                textCapitalization: TextCapitalization.characters,
-                style: GoogleFonts.poppins(
-                  color: navy,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w500,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Enter registration number',
-                  hintStyle: GoogleFonts.poppins(
-                    color: Colors.grey.shade400,
-                    fontSize: 15,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.badge_outlined,
-                    color: yellow,
-                    size: 28,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 20,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: BorderSide(
-                      color: yellow.withOpacity(0.30),
-                      width: 1.5,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: const BorderSide(
-                      color: yellow,
-                      width: 2,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 27),
-
-              // ---------------- DOB ----------------
-
-              Text(
-                'Date of Birth',
-                style: GoogleFonts.poppins(
-                  color: navy,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              TextField(
-                controller: dobController,
-                keyboardType: TextInputType.number,
-                obscureText: obscureDob,
-                maxLength: 10,
-                style: GoogleFonts.poppins(
-                  color: navy,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'DD/MM/YYYY',
-                  hintStyle: GoogleFonts.poppins(
-                    color: Colors.grey.shade400,
-                    fontSize: 15,
-                  ),
-                  counterText: '',
-                  prefixIcon: const Icon(
-                    Icons.lock_outline,
-                    color: yellow,
-                    size: 27,
-                  ),
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        obscureDob = !obscureDob;
-                      });
-                    },
-                    icon: Icon(
-                      obscureDob
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 20,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: BorderSide(
-                      color: yellow.withOpacity(0.30),
-                      width: 1.5,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
-                    borderSide: const BorderSide(
-                      color: yellow,
-                      width: 2,
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // ---------------- DOB INFO ----------------
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.info_outline,
-                    color: yellow,
-                    size: 20,
-                  ),
-
-                  const SizedBox(width: 9),
-
-                  Expanded(
-                    child: Text(
-                      'Enter your date of birth using numbers only. '
-                      'The app will automatically add / in DD/MM/YYYY format.',
-                      style: GoogleFonts.poppins(
-                        color: grey,
-                        fontSize: 13,
-                        height: 1.5,
+                    TextField(
+                      controller: registrationController,
+                      focusNode: registrationFocus,
+                      keyboardType: TextInputType.text,
+                      textCapitalization:
+                          TextCapitalization.characters,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) {
+                        dobFocus.requestFocus();
+                      },
+                      style: GoogleFonts.outfit(
+                        fontSize: 18,
+                        color: navy,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      decoration: _inputDecoration(
+                        icon: Icons.badge_outlined,
+                        hint: 'Enter registration number',
                       ),
                     ),
-                  ),
-                ],
-              ),
 
-              const SizedBox(height: 30),
+                    const SizedBox(height: 27),
 
-              // ---------------- LOGIN BUTTON ----------------
+                    // DATE OF BIRTH
+                    _fieldLabel('Date of Birth'),
 
-              SizedBox(
-                width: double.infinity,
-                height: 62,
-                child: ElevatedButton(
-                  onPressed: isLoading ? null : _login,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: yellow,
-                    foregroundColor: navy,
-                    disabledBackgroundColor:
-                        yellow.withOpacity(0.55),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                  ),
-                  child: isLoading
-                      ? const SizedBox(
-                          width: 25,
-                          height: 25,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: navy,
-                          ),
-                        )
-                      : Text(
-                          'LOGIN',
-                          style: GoogleFonts.poppins(
-                            color: navy,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
+                    const SizedBox(height: 9),
+
+                    TextField(
+                      controller: dobController,
+                      focusNode: dobFocus,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _login(),
+                      obscureText: obscureDob,
+                      maxLength: 10,
+                      style: GoogleFonts.outfit(
+                        fontSize: 18,
+                        color: navy,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 1,
+                      ),
+                      decoration: _inputDecoration(
+                        icon: Icons.lock_outline_rounded,
+                        hint: 'DD/MM/YYYY',
+                      ).copyWith(
+                        counterText: '',
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              obscureDob = !obscureDob;
+                            });
+                          },
+                          icon: Icon(
+                            obscureDob
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: grey,
                           ),
                         ),
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              // ---------------- SECURITY CARD ----------------
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF8E6),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: yellow.withOpacity(0.35),
-                    width: 1.2,
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: const BoxDecoration(
-                        color: yellow,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.shield_outlined,
-                        color: navy,
-                        size: 27,
-                      ),
-                    ),
-
-                    const SizedBox(width: 15),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Secure Student Access',
-                            style: GoogleFonts.poppins(
-                              color: navy,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-
-                          const SizedBox(height: 5),
-
-                          Text(
-                            'Your registration number and date of birth '
-                            'will be verified with the college database.',
-                            style: GoogleFonts.poppins(
-                              color: grey,
-                              fontSize: 12.5,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 32),
-
-              // ---------------- FOOTER ----------------
-
-              Center(
-                child: Column(
-                  children: [
-                    Container(
-                      width: 55,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: yellow,
-                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
 
                     const SizedBox(height: 12),
 
-                    Text(
-                      'Campus on the move',
-                      style: GoogleFonts.poppins(
-                        color: grey,
-                        fontSize: 14,
-                        letterSpacing: 1.5,
+                    // DATE FORMAT INFORMATION
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          color: yellow,
+                          size: 20,
+                        ),
+
+                        const SizedBox(width: 9),
+
+                        Expanded(
+                          child: Text(
+                            'Enter your date of birth using numbers only. '
+                            'The app will automatically add / in DD/MM/YYYY format.',
+                            style: GoogleFonts.outfit(
+                              color: grey,
+                              fontSize: 13,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    // LOGIN BUTTON
+                    SizedBox(
+                      width: double.infinity,
+                      height: 58,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : _login,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: yellow,
+                          foregroundColor: navy,
+                          disabledBackgroundColor:
+                              yellow.withOpacity(0.55),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                width: 23,
+                                height: 23,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: navy,
+                                ),
+                              )
+                            : Text(
+                                'LOGIN',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1,
+                                ),
+                              ),
                       ),
                     ),
+
+                    const SizedBox(height: 32),
+
+                    // SECURITY CARD
+                    _buildSecurityCard(),
+
+                    const SizedBox(height: 38),
+
+                    // FOOTER
+                    _buildFooter(),
                   ],
                 ),
               ),
